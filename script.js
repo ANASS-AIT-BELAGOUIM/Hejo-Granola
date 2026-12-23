@@ -7,6 +7,54 @@ const scene = $('.scene'), header = $('header'), stage = $('#accueil');
 const intro = $('.intro'), stories = all('.stories article'), foot = $('.foot');
 document.documentElement.classList.add('js');
 
+// Preload all key images during the logo construction splash screen.
+(function preloadSplash(){
+  const splash = $('#splash');
+  if(!splash) return;
+  document.documentElement.classList.add('splashing');
+  lenis?.stop();
+
+  const assets = [
+    'images/logo-mark.webp',
+    'images/bag-v3.webp',
+    'images/jar-v3.webp',
+    'images/ingredients.webp',
+    'images/extras-v3.webp',
+    'images/carry-v5.webp',
+    'images/cacao-v3.webp',
+    'images/unbox-v3.webp',
+    'images/breakfast-v3.webp'
+  ];
+  let loaded = 0;
+  let finished = false;
+  const started = performance.now();
+  const minDuration = 3400;
+
+  function dismiss(){
+    if(finished) return;
+    finished = true;
+    const wait = Math.max(0, minDuration - (performance.now() - started));
+    setTimeout(()=>{
+      splash.classList.add('done');
+      document.documentElement.classList.remove('splashing');
+      lenis?.start();
+      setTimeout(()=>splash.remove(), 800);
+    }, wait);
+  }
+
+  assets.forEach(src=>{
+    const img = new Image();
+    img.onload = img.onerror = ()=>{
+      loaded++;
+      if(loaded >= assets.length) dismiss();
+    };
+    img.src = src;
+  });
+
+  // Safety fallback so users on very slow connections are never stuck.
+  setTimeout(dismiss, 6000);
+})();
+
 for(let i=1;i<=115;i++){
   const dot = document.createElement('i');
   dot.className = 'dust';
@@ -115,6 +163,9 @@ function menu(open){
 }
 $('#menu').onclick = () => menu(!header.classList.contains('open'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape') menu(false)});
+document.addEventListener('click',e=>{
+  if(header.classList.contains('open') && !header.contains(e.target)) menu(false);
+});
 all('a[href^="#"]').forEach(link => link.onclick = e => {
   e.preventDefault();
   menu(false);
