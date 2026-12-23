@@ -14,7 +14,7 @@ header,.foot,.row,.buy{justify-content:space-between}
 header{position:fixed;inset:0 0 auto;z-index:5;height:90px;padding:0 5%;font-size:14px;border-bottom:1px solid #ffe5ad25;transition:background .3s}
 .solid,header.open{background:#211109fa}
 .brand{font:600 30px var(--display);letter-spacing:-.04em}
-.logo{width:54px;aspect-ratio:1;border-radius:50%;background:url(images/logo.jpg) 50% 43.6%/155% auto}
+.logo{width:54px;aspect-ratio:1;border-radius:50%;background:url(images/logo-mark.webp) center/cover no-repeat}
 nav{gap:3vw}
 nav a:hover,.actions a:hover,.scroll:hover{color:var(--gold)}
 .actions{gap:26px}
