@@ -40,7 +40,7 @@ h1{font-size:min(7.65vw,13svh);line-height:.96;margin:3.2svh 0}
 em{color:#e2b86e}
 .intro p{font-size:clamp(15px,1.2vw,21px);line-height:1.85}
 .intro span{color:#e1bb77;margin:0 6px}
-.intro [lang]{font-size:1.18em;margin:0;color:#e2cdbb}
+.intro [lang]{font-family:"Amiri",serif;font-size:1.45em;font-weight:700;line-height:1.6;margin:0;color:#e2cdbb}
 .cta{border-radius:999px;background:linear-gradient(110deg,#ebca88,var(--gold));color:var(--ink);font-weight:600;font-size:15px;justify-content:center;min-height:56px;padding:0 27px;gap:23px;transition:transform .5s var(--ease),filter .4s}
 .intro .cta{margin-top:4svh;width:fit-content}
 .cta:hover{transform:translateY(-3px);filter:brightness(1.08)}
@@ -53,11 +53,11 @@ em{color:#e2b86e}
 .float{inset:0;animation:bob 6s ease-in-out infinite;filter:drop-shadow(14px 30px 20px #18060080)}
 @keyframes bob{50%{transform:translateY(-2%) rotateY(5deg)}}
 .jar,.pouch{inset:10% 0;margin:auto;background:center / contain no-repeat;will-change:transform,opacity}
-.jar{background-image:url(images/jar-v3.png);opacity:0}
-.pouch{background-image:url(images/bag-v3.png);transform:rotate(10deg)}
+.jar{background-image:url(images/jar-v3.webp);opacity:0}
+.pouch{background-image:url(images/bag-v3.webp);transform:rotate(10deg)}
 .seal{width:20%;height:auto;right:1%;top:11%;color:#edc47c;stroke-width:1;rotate:13deg}
 .seal text{fill:currentColor;stroke:none;font:600 10px Inter;letter-spacing:2px}
-.nut{aspect-ratio:1;background:url(images/ingredients.png) no-repeat;background-size:300% 300%;pointer-events:none;filter:drop-shadow(2px 7px 5px #210e074d)}
+.nut{aspect-ratio:1;background:url(images/ingredients.webp) no-repeat;background-size:300% 300%;pointer-events:none;filter:drop-shadow(2px 7px 5px #210e074d)}
 .scene .nut{will-change:transform,opacity}
 .light{position:absolute;inset:0;background:radial-gradient(ellipse at 28% 50%,#b87736,#623714 24%,#32190b 49%,#1e0f08 80%);opacity:0}
 .progress{position:absolute;bottom:0;height:3px;left:0;width:100%;transform-origin:left;transform:scaleX(0);background:var(--gold)}
@@ -84,8 +84,8 @@ em{color:#e2b86e}
 .photo:is(:hover,:focus-visible) .watch{background:var(--ink);translate:0 -2px}
 .dark,.premium{position:relative;overflow:hidden;background:radial-gradient(ellipse at 53% 40%,#bb7737,#653313 52%,#30180b)}
 .premium{background:radial-gradient(ellipse at 53% 36%,#fff1cf,#e4bd89 61%,#ba8052)}
-.dark:before,.premium:before{content:"";position:absolute;inset:8% 0;background:url(images/jar-v3.png) center / contain no-repeat;filter:drop-shadow(7px 15px 10px #2a100852);transition:transform .8s var(--ease)}
-.premium:before{background-image:url(images/bag-v3.png)}
+.dark:before,.premium:before{content:"";position:absolute;inset:8% 0;background:url(images/jar-v3.webp) center / contain no-repeat;filter:drop-shadow(7px 15px 10px #2a100852);transition:transform .8s var(--ease)}
+.premium:before{background-image:url(images/bag-v3.webp)}
 @media(hover:hover){.product:hover .photo:before{transform:scale(1.05) rotate(-4deg)}}
 h3{font-size:clamp(29px,3vw,43px);font-weight:600;margin:24px 0 12px}
 .product p{min-height:32px;color:#78472e}
@@ -134,8 +134,10 @@ dialog::backdrop{background:#12070099}
 html:has(dialog[open]){overflow:hidden}
 dialog h3,#close{margin:10px 0;font-size:34px}
 #lines{margin:24px 0}
-.line{padding:15px 0;border-block-start:1px solid #2a181033}
-.line .row{margin:8px 0}
+.line{display:flex;align-items:center;gap:14px;padding:15px 0;border-block-start:1px solid #2a181033}
+.line-img{width:64px;height:78px;object-fit:contain;flex-shrink:0;border-radius:12px;background:#fff8;padding:4px}
+.line-info{flex:1;min-width:0}
+.line .row{margin:6px 0}
 .line .step button{height:36px}
 .remove{text-decoration:underline;font-size:13px}
 label{display:block;margin-top:16px;font-size:14px}

@@ -30,7 +30,7 @@ function ingredient(parent,index,position){
   const columns = index < 9 ? 3 : 2;
   if(index >= 9){
     index -= 9;
-    item.style.backgroundImage = 'url(images/extras-v3.png)';
+    item.style.backgroundImage = 'url(images/extras-v3.webp)';
     item.style.backgroundSize = '200% 200%';
   }
   const step = 100/(columns-1);
@@ -125,6 +125,7 @@ all('a[href^="#"]').forEach(link => link.onclick = e => {
 
 // A distinct cart line for each recipe and weight.
 const prices = [{'250 g':79,'500 g':119},{'250 g':59,'500 g':99,'1 kg':189}];
+const productImages = ['images/jar-v3.webp','images/bag-v3.webp'];
 const products = all('.product');
 const variants = {};
 let cart = {};
@@ -246,7 +247,7 @@ products.forEach((card,i)=>{
   const price = card.querySelector('.price');
   Object.entries(prices[i]).forEach(([weight,dh],j)=>{
     const key = i+'-'+j;
-    variants[key] = {name,weight,dh};
+    variants[key] = {name,weight,dh,image:productImages[i]};
     const btn = document.createElement('button');
     btn.textContent = weight;
     price.before(btn);
@@ -318,10 +319,10 @@ function render(){
   const lines = $('#lines');
   lines.textContent = Object.keys(cart).length ? '' : 'Votre panier est vide.';
   for(const [id,n] of Object.entries(cart)){
-    const {name,weight,dh} = variants[id];
+    const {name,weight,dh,image} = variants[id];
     const line = document.createElement('div');
     line.className='line';
-    line.innerHTML = `<strong>${name}</strong><div class="row">${weight} · ${dh} DH / unité <b>${dh*n} DH</b></div><div class="row"><button class="remove">Retirer</button></div>`;
+    line.innerHTML = `<img class="line-img" src="${image}" alt="${name}"><div class="line-info"><strong>${name}</strong><div class="row">${weight} · ${dh} DH / unité <b>${dh*n} DH</b></div><div class="row"><button class="remove">Retirer</button></div></div>`;
     const remove = line.querySelector('button');
     remove.onclick = ()=>{delete cart[id];render()};
     remove.before(step(n,q=>{
