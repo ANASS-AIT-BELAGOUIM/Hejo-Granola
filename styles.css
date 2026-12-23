@@ -273,9 +273,9 @@ html.splashing,html.splashing body{overflow:hidden}
 #faq small,#faq em{color:#955435}
 .faq-list{max-width:780px;margin:44px auto 0;text-align:left;border-top:1px solid #2a181025}
 .faq-list details{border-bottom:1px solid #2a181025;padding:18px 0}
-.faq-list summary{cursor:pointer;display:flex;align-items:center;gap:12px;font-weight:600;font-size:17px;list-style:none}
+.faq-list summary{cursor:pointer;display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px;list-style:none}
 .faq-list summary::-webkit-details-marker{display:none}
 .faq-list summary:after{content:"+";margin-left:auto;font-size:22px;color:#955435}
 .faq-list details[open] summary:after{content:"−"}
-.faq-list p{margin:12px 0 0;font-size:15px;line-height:1.7;color:#523121}
+.faq-list p{margin:12px 0 0;font-size:13px;line-height:1.7;color:#523121}
 

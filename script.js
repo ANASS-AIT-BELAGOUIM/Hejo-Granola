@@ -44,10 +44,16 @@ document.documentElement.classList.add('js');
 
   assets.forEach(src=>{
     const img = new Image();
-    img.onload = img.onerror = ()=>{
+    img.decoding = 'async';
+    const done = ()=>{
       loaded++;
       if(loaded >= assets.length) dismiss();
     };
+    img.onload = ()=>{
+      if(img.decode) img.decode().catch(()=>{}).finally(done);
+      else done();
+    };
+    img.onerror = done;
     img.src = src;
   });
 
