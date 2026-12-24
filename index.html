@@ -98,9 +98,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap">
 <link rel="stylesheet" href="assets/lenis.css">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=29">
 <script defer src="assets/lenis.min.js"></script>
-<script defer src="script.js"></script>
+<script defer src="script.js?v=26"></script>
 </head>
 <body>
 <div id="splash" role="status" aria-live="polite" aria-label="Chargement de Hejo Granola">
@@ -293,7 +293,11 @@
 </div></a>
 <a class="brand" href="#accueil"><span class="logo"></span>Hejo Granola</a></footer>
 </main>
-<dialog aria-labelledby="basketTitle" data-lenis-prevent>
+<div id="product-flight" aria-hidden="true">
+  <img src="images/jar-v3.webp" alt="">
+  <img src="images/bag-v3.webp" alt="">
+</div>
+<dialog aria-labelledby="basketTitle" data-lenis-prevent tabindex="-1">
 <div class="row"><h3 id="basketTitle">Panier / <span lang="ar">السلة</span></h3><button id="close" aria-label="Fermer">×</button></div>
 <div id="lines"></div>
 <form>
