@@ -2,9 +2,12 @@ const $ = selector => document.querySelector(selector);
 const all = selector => [...document.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width:950px) and (orientation:portrait)');
+const pairedProducts = matchMedia('(min-width:700px)');
 const lenis = !reduced && window.Lenis ? new Lenis({lerp:.09,wheelMultiplier:.9}) : null;
 const scene = $('.scene'), header = $('header'), stage = $('#accueil');
 const intro = $('.intro'), stories = all('.stories article'), foot = $('.foot');
+const productPhotos = all('.photo'), productFlight = $('#product-flight');
+const flyingProducts = all('#product-flight img');
 document.documentElement.classList.add('js');
 
 // Preload all key images during the logo construction splash screen.
@@ -96,7 +99,7 @@ function ingredient(parent,index,position){
   return item;
 }
 const layers = mixes.map((mix,k)=>mix.map((cell,i)=>{
-  if(i<5) ingredient(all('.photo')[k],cell,positions[i]);
+  ingredient(productPhotos[k],cell,positions[i]);
   return ingredient(scene,cell,positions[i]);
 }));
 const jar = $('.jar'), pouch = $('.pouch'), glow = $('.light');
@@ -106,13 +109,75 @@ const ramp = (p,a,b) => {
   const x = clamp((p-a)/(b-a));
   return x*x*(3-2*x);
 };
-let distance, previous;
+let distance, landingEnd, previous, flightOrigins;
 function resize(){
   distance = stage.offsetHeight - $('.stage').offsetHeight;
+  const firstPhoto = productPhotos[0].getBoundingClientRect();
+  landingEnd = scrollY + firstPhoto.top + firstPhoto.height/2 - innerHeight*(pairedProducts.matches ? .58 : .8);
+  flightOrigins = null;
   previous = -1;
 }
 resize();
 addEventListener('resize',resize);
+document.fonts?.ready.then(resize);
+
+function updateProductFlight(){
+  const active = !reduced;
+  const start = distance*.9;
+  productFlight.style.visibility = active && scrollY>=start ? 'visible' : 'hidden';
+  flyingProducts[1].style.display = pairedProducts.matches ? '' : 'none';
+  if(!active){
+    $('#collection').style.setProperty('--heading-opacity',1);
+    productPhotos.forEach(photo=>{
+      photo.style.setProperty('--package-opacity',1);
+      photo.style.setProperty('--ingredient-opacity',1);
+      photo.style.setProperty('--ingredient-scale',1);
+    });
+    return;
+  }
+  const handoffFinish = distance*.935;
+  const travelStart = pairedProducts.matches ? handoffFinish : Math.max(handoffFinish,landingEnd-innerHeight*.35);
+  const travel = ramp(scrollY,travelStart,landingEnd);
+  const ingredientProgress = pairedProducts.matches
+    ? ramp(scrollY,landingEnd-innerHeight*.55,landingEnd-innerHeight*.2)
+    : ramp(scrollY,landingEnd-innerHeight*.25,landingEnd-innerHeight*.05);
+  $('#collection').style.setProperty('--heading-opacity',ramp(scrollY,landingEnd-innerHeight*.16,landingEnd));
+  if(scrollY<start) flightOrigins = null;
+  if(scrollY>=start && scrollY<=handoffFinish){
+    flightOrigins = [jar,pouch].map(item=>item.getBoundingClientRect());
+  } else if(!flightOrigins && scrollY>handoffFinish){
+      const width = scene.offsetWidth*1.08;
+      const height = scene.offsetHeight*.8*1.08;
+      const middleY = innerHeight*.5;
+      flightOrigins = [0,1].map(i=>({
+        left:innerWidth*.5+(pairedProducts.matches ? (i===0 ? -.45 : .45)*width : 0)-width/2,
+        top:middleY-height/2,width,height
+      }));
+  }
+  productPhotos.forEach((photo,i)=>{
+    if(!pairedProducts.matches && i===1){
+      photo.style.setProperty('--package-opacity',1);
+      photo.style.setProperty('--ingredient-opacity',1);
+      photo.style.setProperty('--ingredient-scale',1);
+      return;
+    }
+    photo.style.setProperty('--package-opacity',0);
+    photo.style.setProperty('--ingredient-opacity',ingredientProgress);
+    photo.style.setProperty('--ingredient-scale',.55+.45*ingredientProgress);
+    if(productFlight.style.visibility==='hidden') return;
+    const target = photo.getBoundingClientRect();
+    const from = flightOrigins[i];
+    const toTop = target.top+target.height*.08;
+    const toHeight = target.height*.84;
+    const moving = flyingProducts[i];
+    moving.style.left = from.left+(target.left-from.left)*travel+'px';
+    moving.style.top = from.top+(toTop-from.top)*travel+'px';
+    moving.style.width = from.width+(target.width-from.width)*travel+'px';
+    moving.style.height = from.height+(toHeight-from.height)*travel+'px';
+    moving.style.filter = `drop-shadow(${14-7*travel}px ${30-15*travel}px ${20-10*travel}px rgba(${Math.round(24+18*travel)},${Math.round(6+10*travel)},${Math.round(8*travel)},${.5-.18*travel}))`;
+    moving.style.opacity = 1;
+  });
+}
 
 function frame(time){
   lenis?.raf(time);
@@ -121,29 +186,35 @@ function frame(time){
   if(p!==previous){
     previous = p;
     const mobile = phone.matches;
+    const handoff = !reduced;
     const move = ramp(p,.38,.73);
+    const pair = handoff && pairedProducts.matches ? ramp(p,.86,.9) : 0;
+    const jarSettle = handoff ? ramp(p,.86,.9) : 0;
     const turn = Math.sin(Math.PI*move);
     const zoom = ramp(p,.01,.3)-.6*ramp(p,.84,1);
     const entry = ramp(p,.015,.15);
-    const amount = [ramp(p,.105,.24)-ramp(p,.36,.495),ramp(p,.61,.76)];
+    const amount = [ramp(p,.105,.24)-ramp(p,.36,.495),ramp(p,.61,.76)-(handoff ? ramp(p,.78,.86) : 0)];
     const motion = reduced ? 0 : 1;
-    const offset = mobile ? 0 : -44*move;
+    const offset = mobile ? 0 : -44*move+22*pair;
     const scale = 1+motion*(zoom*.13-turn*.1);
     scene.style.transform = `translateX(${offset}vw) scale(${scale})`;
+    scene.style.top = handoff && mobile ? 70-20*(pairedProducts.matches ? pair : ramp(p,.78,.9))+'%' : '';
+    scene.style.opacity = handoff ? 1-ramp(p,.9,.935) : 1;
     progress.style.transform = 'scaleX('+p+')';
     glow.style.opacity = move;
     orbit.style.transform = 'rotate('+motion*p*105+'deg)';
     seal.style.transform = 'rotate('+motion*p*28+'deg)';
+    orbit.style.opacity = seal.style.opacity = handoff ? 1-ramp(p,.8,.9) : 1;
     const blend = ramp(p,.48,.63);
-    pouch.style.opacity = 1-ramp(move,.5,.87);
-    jar.style.opacity = ramp(move,.13,.5);
+    pouch.style.opacity = handoff && p>=.9 ? 0 : Math.max(1-ramp(move,.5,.87),pair);
+    jar.style.opacity = handoff && p>=.9 ? 0 : ramp(move,.13,.5);
     pouch.ariaHidden = blend>.5;
     jar.ariaHidden = blend<=.5;
-    pouch.style.transform = `translateX(${30*turn}%) rotate(${motion*(10-zoom*12+20*move)}deg) scale(${1-.3*turn})`;
-    jar.style.transform = `translateX(${-30*turn}%) rotate(${motion*(-14*(1-move)-6+5*ramp(p,.75,1))}deg) scale(${1-.3*turn})`;
+    pouch.style.transform = `translateX(${30*turn+45*pair}%) rotate(${motion*(10-zoom*12+20*move)*(1-pair)}deg) scale(${1-.3*turn})`;
+    jar.style.transform = `translateX(${-30*turn-45*pair}%) rotate(${motion*(-14*(1-move)-6+5*ramp(p,.75,1))*(1-jarSettle)}deg) scale(${1-.3*turn})`;
     layers.forEach((group,k)=>group.forEach((item,i)=>{
       const t = ramp(p,.425+i*.017,.55+i*.017);
-      const v = (k ? 1-t : t)*(1-.58*turn);
+      const v = (k ? 1-t : t)*(1-.58*turn)*(handoff ? 1-ramp(p,.8,.9) : 1);
       const depth = (i%3+1)/3;
       const x = (positions[i][0]-45)*(.28*turn+.05*zoom);
       const y = (positions[i][1]-45)*turn*.22 + Math.sin(p*6+i)*depth*4;
@@ -160,6 +231,7 @@ function frame(time){
       card.style.transform = reduced ? '' : mobile ? `translateY(${(1-v)*42}px)` : `translateX(${(1-v)*(i===1?24:-24)}%)`;
     });
   }
+  updateProductFlight();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -172,9 +244,54 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape') menu(false)});
 document.addEventListener('click',e=>{
   if(header.classList.contains('open') && !header.contains(e.target)) menu(false);
 });
+const closeMenuOnScroll = () => {if(header.classList.contains('open')) menu(false)};
+addEventListener('scroll',closeMenuOnScroll,{passive:true});
+addEventListener('wheel',closeMenuOnScroll,{passive:true});
+addEventListener('touchmove',closeMenuOnScroll,{passive:true});
+function quickDiscover(){
+  const paired = pairedProducts.matches;
+  const target = $('#collection').offsetTop;
+  if(reduced){
+    if(lenis) lenis.scrollTo(target,{immediate:true});
+    else scrollTo(0,target);
+    return;
+  }
+  if(document.querySelector('.quick-backdrop')) return;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'quick-backdrop';
+  backdrop.style.background = getComputedStyle($('.stage')).background;
+  document.body.append(backdrop);
+  if(lenis) lenis.scrollTo(target,{immediate:true});
+  else scrollTo(0,target);
+  requestAnimationFrame(()=>{
+    updateProductFlight();
+    const duration = 1050;
+    backdrop.animate([
+      {opacity:1,offset:0},{opacity:1,offset:.18},{opacity:0,offset:1}
+    ],{duration,easing:'ease-in-out',fill:'forwards'}).finished.then(()=>backdrop.remove());
+    flyingProducts.slice(0,paired ? 2 : 1).forEach((moving,i)=>{
+      const rect = moving.getBoundingClientRect();
+      const x = innerWidth*(paired ? (i===0 ? .34 : .66) : .5)-(rect.left+rect.width/2);
+      const y = innerHeight*(paired ? .4 : .32)-(rect.top+rect.height/2);
+      moving.animate([
+        {transform:`translate(${x}px,${y}px) scale(1.05)`,opacity:0,offset:0},
+        {transform:`translate(${x}px,${y}px) scale(1.05)`,opacity:1,offset:.2},
+        {transform:'none',opacity:1,offset:1}
+      ],{duration,easing:'cubic-bezier(.16,1,.3,1)'});
+    });
+    productPhotos.slice(0,paired ? 2 : 1).forEach(photo=>photo.querySelectorAll('.nut').forEach(item=>{
+      item.animate([{opacity:0,scale:.55},{opacity:1,scale:1}],
+        {duration:350,delay:650,easing:'ease-out',fill:'backwards'});
+    }));
+  });
+}
 all('a[href^="#"]').forEach(link => link.onclick = e => {
   e.preventDefault();
   menu(false);
+  if(link.matches('.intro .cta')){
+    quickDiscover();
+    return;
+  }
   const target = link.hash==='#histoire' ? distance*.26 : $(link.hash).offsetTop;
   if(lenis) lenis.scrollTo(target,{duration:1.1});
   else scrollTo(0,target);
@@ -355,6 +472,7 @@ function openCart(){
   menu(false);
   lenis?.stop();
   drawer.showModal();
+  drawer.focus({preventScroll:true});
 }
 $('#cart').onclick = openCart;
 $('#close').onclick = ()=>drawer.close();
@@ -372,9 +490,50 @@ function totals(){
   $('form').hidden=!count;
   try {localStorage.setItem('hejo-cart',JSON.stringify(cart))} catch {}
 }
+function suggestionCards(indices){
+  const suggestions = document.createElement('div');
+  suggestions.className = 'empty-products';
+  indices.forEach(i=>{
+    const id = i+'-0';
+    const {name,weight,dh,image} = variants[id];
+    const item = document.createElement('div');
+    item.className = 'empty-product';
+    const photo = document.createElement('img');
+    photo.src = image;
+    photo.alt = '';
+    const details = document.createElement('div');
+    details.className = 'empty-product-info';
+    const title = document.createElement('strong');
+    title.textContent = name;
+    const variant = document.createElement('span');
+    variant.textContent = weight+' · '+dh+' DH';
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'empty-add';
+    add.textContent = 'Ajouter';
+    add.setAttribute('aria-label','Ajouter '+name+' '+weight+' au panier');
+    add.onclick = ()=>{
+      cart[id] = (cart[id]||0)+1;
+      render();
+      drawer.focus({preventScroll:true});
+    };
+    details.append(title,variant);
+    item.append(photo,details,add);
+    suggestions.append(item);
+  });
+  return suggestions;
+}
 function render(){
   const lines = $('#lines');
-  lines.textContent = Object.keys(cart).length ? '' : 'Votre panier est vide.';
+  lines.replaceChildren();
+  const hasItems = Object.keys(cart).length > 0;
+  if(!hasItems){
+    const empty = document.createElement('div');
+    empty.className = 'empty-cart';
+    empty.innerHTML = '<p class="empty-title">Votre panier est vide.</p><p class="empty-intro">Choisissez votre granola préféré pour commencer.</p>';
+    empty.append(suggestionCards(products.map((_,i)=>i)));
+    lines.append(empty);
+  }
   for(const [id,n] of Object.entries(cart)){
     const {name,weight,dh,image} = variants[id];
     const line = document.createElement('div');
@@ -388,6 +547,17 @@ function render(){
       totals();
     },name+' '+weight));
     lines.append(line);
+  }
+  if(hasItems){
+    const missing = products.map((_,i)=>i).filter(i=>!Object.keys(cart).some(id=>id.startsWith(i+'-')));
+    if(missing.length){
+      const more = document.createElement('div');
+      more.className = 'cart-suggestions';
+      const title = document.createElement('h4');
+      title.textContent = 'Ajouter un autre granola';
+      more.append(title,suggestionCards(missing));
+      lines.append(more);
+    }
   }
   totals();
 }
