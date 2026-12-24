@@ -109,11 +109,12 @@ const ramp = (p,a,b) => {
   const x = clamp((p-a)/(b-a));
   return x*x*(3-2*x);
 };
-let distance, landingEnd, previous, flightOrigins;
+let distance, landingEnd, layoutHeight, previous, flightOrigins;
 function resize(){
-  distance = stage.offsetHeight - $('.stage').offsetHeight;
+  layoutHeight = $('.stage').offsetHeight;
+  distance = stage.offsetHeight - layoutHeight;
   const firstPhoto = productPhotos[0].getBoundingClientRect();
-  landingEnd = scrollY + firstPhoto.top + firstPhoto.height/2 - innerHeight*(pairedProducts.matches ? .58 : .8);
+  landingEnd = scrollY + firstPhoto.top + firstPhoto.height/2 - layoutHeight*(pairedProducts.matches ? .58 : .8);
   flightOrigins = null;
   previous = -1;
 }
@@ -141,19 +142,19 @@ function updateProductFlight(){
     return;
   }
   const handoffFinish = distance*.935;
-  const travelStart = pairedProducts.matches ? handoffFinish : Math.max(handoffFinish,landingEnd-innerHeight*.35);
+  const travelStart = pairedProducts.matches ? handoffFinish : Math.max(handoffFinish,landingEnd-layoutHeight*.35);
   const travel = ramp(scrollY,travelStart,landingEnd);
   const ingredientProgress = pairedProducts.matches
-    ? ramp(scrollY,landingEnd-innerHeight*.55,landingEnd-innerHeight*.2)
-    : ramp(scrollY,landingEnd-innerHeight*.25,landingEnd-innerHeight*.05);
-  $('#collection').style.setProperty('--heading-opacity',ramp(scrollY,landingEnd-innerHeight*.16,landingEnd));
+    ? ramp(scrollY,landingEnd-layoutHeight*.55,landingEnd-layoutHeight*.2)
+    : ramp(scrollY,landingEnd-layoutHeight*.25,landingEnd-layoutHeight*.05);
+  $('#collection').style.setProperty('--heading-opacity',ramp(scrollY,landingEnd-layoutHeight*.16,landingEnd));
   if(scrollY<start) flightOrigins = null;
   if(scrollY>=start && scrollY<=handoffFinish){
     flightOrigins = [jar,pouch].map(item=>item.getBoundingClientRect());
   } else if(!flightOrigins && scrollY>handoffFinish){
       const width = scene.offsetWidth*1.08;
       const height = scene.offsetHeight*.8*1.08;
-      const middleY = innerHeight*.5;
+      const middleY = layoutHeight*.5;
       flightOrigins = [0,1].map(i=>({
         left:innerWidth*.5+(pairedProducts.matches ? (i===0 ? -.45 : .45)*width : 0)-width/2,
         top:middleY-height/2,width,height
@@ -166,7 +167,7 @@ function updateProductFlight(){
       photo.style.setProperty('--ingredient-scale',1);
       return;
     }
-    photo.style.setProperty('--package-opacity',0);
+    photo.style.setProperty('--package-opacity',travel>=1 ? 1 : 0);
     photo.style.setProperty('--ingredient-opacity',ingredientProgress);
     photo.style.setProperty('--ingredient-scale',.55+.45*ingredientProgress);
     if(productFlight.style.visibility==='hidden') return;
@@ -180,7 +181,7 @@ function updateProductFlight(){
     moving.style.width = from.width+(target.width-from.width)*travel+'px';
     moving.style.height = from.height+(toHeight-from.height)*travel+'px';
     moving.style.filter = `drop-shadow(${14-7*travel}px ${30-15*travel}px ${20-10*travel}px rgba(${Math.round(24+18*travel)},${Math.round(6+10*travel)},${Math.round(8*travel)},${.5-.18*travel}))`;
-    moving.style.opacity = 1;
+    moving.style.opacity = travel>=1 ? 0 : 1;
   });
 }
 
