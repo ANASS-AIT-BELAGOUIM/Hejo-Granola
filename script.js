@@ -3,7 +3,7 @@ const all = selector => [...document.querySelectorAll(selector)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const phone = matchMedia('(max-width:950px) and (orientation:portrait)');
 const pairedProducts = matchMedia('(min-width:700px)');
-const lenis = !reduced && window.Lenis ? new Lenis({lerp:.09,wheelMultiplier:.9}) : null;
+const lenis = !reduced && !phone.matches && window.Lenis ? new Lenis({lerp:.09,wheelMultiplier:.9}) : null;
 const scene = $('.scene'), header = $('header'), stage = $('#accueil');
 const intro = $('.intro'), stories = all('.stories article'), foot = $('.foot');
 const productPhotos = all('.photo'), productFlight = $('#product-flight');
@@ -118,7 +118,12 @@ function resize(){
   previous = -1;
 }
 resize();
-addEventListener('resize',resize);
+let layoutWidth = innerWidth;
+addEventListener('resize',()=>{
+  if(phone.matches && innerWidth===layoutWidth) return;
+  layoutWidth = innerWidth;
+  resize();
+});
 document.fonts?.ready.then(resize);
 
 function updateProductFlight(){
