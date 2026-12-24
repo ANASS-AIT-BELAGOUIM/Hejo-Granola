@@ -180,7 +180,7 @@ function updateProductFlight(){
     moving.style.top = from.top+(toTop-from.top)*travel+'px';
     moving.style.width = from.width+(target.width-from.width)*travel+'px';
     moving.style.height = from.height+(toHeight-from.height)*travel+'px';
-    moving.style.filter = `drop-shadow(${14-7*travel}px ${30-15*travel}px ${20-10*travel}px rgba(${Math.round(24+18*travel)},${Math.round(6+10*travel)},${Math.round(8*travel)},${.5-.18*travel}))`;
+    moving.style.filter = phone.matches ? 'none' : `drop-shadow(${14-7*travel}px ${30-15*travel}px ${20-10*travel}px rgba(${Math.round(24+18*travel)},${Math.round(6+10*travel)},${Math.round(8*travel)},${.5-.18*travel}))`;
     moving.style.opacity = travel>=1 ? 0 : 1;
   });
 }
